@@ -70,7 +70,10 @@ func (c *Client) Snapshot(ctx context.Context) (Snapshot, error) {
 
 func ParseContainers(output string) ([]Container, error) {
 	var containers []Container
-	for lineNo, line := range strings.Split(strings.TrimSpace(output), "\n") {
+	// Preserve trailing tab characters: Docker emits an empty final Ports field
+	// for containers without published ports.
+	output = strings.TrimRight(output, "\r\n")
+	for lineNo, line := range strings.Split(output, "\n") {
 		if strings.TrimSpace(line) == "" {
 			continue
 		}
