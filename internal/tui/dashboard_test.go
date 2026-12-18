@@ -6,7 +6,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"\n\t"github.com/j8y44/OPS/internal/docker"
+	"github.com/charmbracelet/x/ansi"
+	"github.com/j8y44/OPS/internal/docker"
 )
 
 func key(m Model, code rune, text string, mod tea.KeyMod) (Model, tea.Cmd) {
@@ -138,7 +139,22 @@ func TestResponsiveFrames(t *testing.T) {
 	}
 }
 
-func TestDockerContainerSelection(t *testing.T) {\n\tm := New()\n\tm.selected = 1\n\tm.dockerLoaded = true\n\tm.dockerData.Containers = []docker.Container{{ID: "one"}, {ID: "two"}}\n\tm, _ = key(m, tea.KeyDown, "", 0)\n\tif m.dockerCursor != 1 { t.Fatal("Down should select the next Docker container") }\n\tm, _ = key(m, tea.KeyUp, "", 0)\n\tif m.dockerCursor != 0 { t.Fatal("Up should select the previous Docker container") }\n}\n\nfunc TestResizePreservesState(t *testing.T) {
+func TestDockerContainerSelection(t *testing.T) {
+	m := New()
+	m.selected = 1
+	m.dockerLoaded = true
+	m.dockerData.Containers = []docker.Container{{ID: "one"}, {ID: "two"}}
+	m, _ = key(m, tea.KeyDown, "", 0)
+	if m.dockerCursor != 1 {
+		t.Fatal("Down should select the next Docker container")
+	}
+	m, _ = key(m, tea.KeyUp, "", 0)
+	if m.dockerCursor != 0 {
+		t.Fatal("Up should select the previous Docker container")
+	}
+}
+
+func TestResizePreservesState(t *testing.T) {
 	m := New()
 	m.cursor = 3
 	m.selected = 2
