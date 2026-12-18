@@ -169,9 +169,9 @@ func TestPreviewStatus(t *testing.T) {
 	m.width = 120
 	m.height = 40
 	frame := ansi.Strip(m.render())
-	for _, want := range []string{"UI PREVIEW", "NO LIVE CONNECTIONS", "PLANNED", "Day 3", "Day 5", "Day 6"} {
+	for _, want := range []string{"LIVE / Day 3", "PLANNED / Day 5", "Day 6", "DOCKER READ-ONLY DISCOVERY"} {
 		if !strings.Contains(frame, want) {
-			t.Fatalf("missing honest integration state: %s", want)
+			t.Fatalf("missing dashboard status: %s", want)
 		}
 	}
 	if !m.View().AltScreen {
