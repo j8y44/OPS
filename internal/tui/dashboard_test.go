@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
+	"github.com/charmbracelet/x/ansi"\n\t"github.com/j8y44/OPS/internal/docker"
 )
 
 func key(m Model, code rune, text string, mod tea.KeyMod) (Model, tea.Cmd) {
@@ -138,7 +138,7 @@ func TestResponsiveFrames(t *testing.T) {
 	}
 }
 
-func TestResizePreservesState(t *testing.T) {
+func TestDockerContainerSelection(t *testing.T) {\n\tm := New()\n\tm.selected = 1\n\tm.dockerLoaded = true\n\tm.dockerData.Containers = []docker.Container{{ID: "one"}, {ID: "two"}}\n\tm, _ = key(m, tea.KeyDown, "", 0)\n\tif m.dockerCursor != 1 { t.Fatal("Down should select the next Docker container") }\n\tm, _ = key(m, tea.KeyUp, "", 0)\n\tif m.dockerCursor != 0 { t.Fatal("Up should select the previous Docker container") }\n}\n\nfunc TestResizePreservesState(t *testing.T) {
 	m := New()
 	m.cursor = 3
 	m.selected = 2
@@ -169,7 +169,7 @@ func TestPreviewStatus(t *testing.T) {
 	m.width = 120
 	m.height = 40
 	frame := ansi.Strip(m.render())
-	for _, want := range []string{"LIVE / Day 3", "PLANNED / Day 5", "Day 6", "DOCKER READ-ONLY DISCOVERY"} {
+	for _, want := range []string{"Container discovery and logs", "GitHub Actions", "Cluster operations", "CONTAINER MONITORING"} {
 		if !strings.Contains(frame, want) {
 			t.Fatalf("missing dashboard status: %s", want)
 		}
