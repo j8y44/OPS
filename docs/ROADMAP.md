@@ -11,6 +11,10 @@
 | 7 | Error handling, security and integration tests | Beta hardening |
 | 8 | Documentation, release packaging | Installable beta candidate |
 
-Days 1 and 2 are complete: the CLI foundation and responsive terminal UI are implemented.
+Days 1–3 are complete: the CLI foundation, responsive terminal UI and
+read-only Docker discovery are implemented.
 
-Day 2 includes sidebar/compact navigation, planned integration status cards, module information, keyboard help, resize handling, and layout/navigation tests. Docker and GitHub integrations are not implemented yet. Day 3 starts Docker connection and container discovery.
+Day 3 detects the Docker CLI, verifies daemon connectivity, reads the server
+version and lists running plus stopped containers in the dashboard. It uses
+the user's active Docker context and performs no mutations. Docker logs and
+container inspection are scheduled for Day 4.
