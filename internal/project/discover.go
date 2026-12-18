@@ -46,7 +46,7 @@ func Discover(root string) ([]Project, error) {
 
 		name := entry.Name()
 		parent := filepath.Dir(path)
-		project := findProject(projects, parent)
+		project := findProject(projects, relativePath(absolute, parent))
 		if project == nil {
 			projects = append(projects, Project{Path: relativePath(absolute, parent)})
 			project = &projects[len(projects)-1]
