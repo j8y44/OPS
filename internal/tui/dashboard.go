@@ -10,15 +10,18 @@ import (
 var sections = []string{"Overview", "Docker", "Pipelines", "Kubernetes", "Security", "Settings"}
 
 type Model struct {
-	cursor       int
-	selected     int
-	width        int
-	height       int
-	help         bool
-	dockerLoaded bool
-	dockerBusy   bool
-	dockerErr    string
-	dockerData   docker.Snapshot
+	cursor        int
+	selected      int
+	width         int
+	height        int
+	help          bool
+	dockerLoaded  bool
+	dockerBusy    bool
+	dockerErr     string
+	dockerData    docker.Snapshot
+	dockerCursor  int
+	dockerAction  string
+	dockerOutput  string
 }
 
 func New() Model              { return Model{} }
@@ -35,6 +38,25 @@ func (m Model) dockerCommand() tea.Cmd {
 	}
 }
 
+func (m Model) dockerOperationCommand(action, containerID string) tea.Cmd {
+	return func() tea.Msg {
+		client, err := docker.New()
+		if err != nil {
+			return dockerActionResultMsg{action: action, err: err}
+		}
+		var output string
+		switch action {
+		case "inspect":
+			output, err = client.Inspect(context.Background(), containerID)
+		case "logs":
+			output, err = client.Logs(context.Background(), containerID)
+		default:
+			err = nil
+		}
+		return dockerActionResultMsg{action: action, output: output, err: err}
+	}
+}
+
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case dockerResultMsg:
@@ -42,9 +64,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.dockerLoaded = true
 		if msg.err != nil {
 			m.dockerErr = msg.err.Error()
+			m.dockerData = docker.Snapshot{}
 		} else {
 			m.dockerErr = ""
 			m.dockerData = msg.snapshot
+			m.dockerCursor = min(m.dockerCursor, max(0, len(msg.snapshot.Containers)-1))
+		}
+	case dockerActionResultMsg:
+		m.dockerBusy = false
+		m.dockerAction = msg.action
+		if msg.err != nil {
+			m.dockerOutput = "REQUEST FAILED\n\n" + msg.err.Error()
+		} else {
+			m.dockerOutput = msg.output
 		}
 	case tea.WindowSizeMsg:
 		m.width, m.height = max(0, msg.Width), max(0, msg.Height)
@@ -58,8 +90,34 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if m.help {
-			if key == "esc" { m.help = false }
+			if key == "esc" {
+				m.help = false
+			}
 			return m, nil
+		}
+		if m.selected == 1 && m.dockerLoaded && m.dockerOutput == "" {
+			switch key {
+			case "up", "k":
+				m.dockerCursor = max(0, m.dockerCursor-1)
+				return m, nil
+			case "down", "j":
+				m.dockerCursor = min(max(0, len(m.dockerData.Containers)-1), m.dockerCursor+1)
+				return m, nil
+			case "i", "g":
+				if len(m.dockerData.Containers) == 0 {
+					m.dockerOutput = "No containers are available. Refresh Docker discovery and try again."
+					return m, nil
+				}
+				action := "inspect"
+				if key == "g" {
+					action = "logs"
+				}
+				container := m.dockerData.Containers[m.dockerCursor]
+				m.dockerBusy = true
+				m.dockerAction = action
+				m.dockerOutput = ""
+				return m, m.dockerOperationCommand(action, container.ID)
+			}
 		}
 		switch key {
 		case "up", "k", "left", "h":
@@ -77,21 +135,26 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "enter":
 			m.selected = m.cursor
 			if m.selected == 1 {
-				m.dockerBusy, m.dockerErr = true, ""
+				m.dockerBusy, m.dockerErr, m.dockerOutput = true, "", ""
 				return m, m.dockerCommand()
 			}
 		case "esc":
+			if m.dockerOutput != "" {
+				m.dockerOutput = ""
+				m.dockerAction = ""
+				return m, nil
+			}
 			m.selected, m.cursor = 0, 0
 		case "r":
 			if m.selected == 1 {
-				m.dockerBusy, m.dockerErr = true, ""
+				m.dockerBusy, m.dockerErr, m.dockerOutput = true, "", ""
 				return m, m.dockerCommand()
 			}
 		case "1", "2", "3", "4", "5", "6":
 			m.cursor = int(key[0] - '1')
 			m.selected = m.cursor
 			if m.selected == 1 {
-				m.dockerBusy, m.dockerErr = true, ""
+				m.dockerBusy, m.dockerErr, m.dockerOutput = true, "", ""
 				return m, m.dockerCommand()
 			}
 		}
