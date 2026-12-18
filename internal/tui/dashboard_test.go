@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/j8y44/OPS/internal/docker"
 )
 
 func key(m Model, code rune, text string, mod tea.KeyMod) (Model, tea.Cmd) {
@@ -138,6 +139,21 @@ func TestResponsiveFrames(t *testing.T) {
 	}
 }
 
+func TestDockerContainerSelection(t *testing.T) {
+	m := New()
+	m.selected = 1
+	m.dockerLoaded = true
+	m.dockerData.Containers = []docker.Container{{ID: "one"}, {ID: "two"}}
+	m, _ = key(m, tea.KeyDown, "", 0)
+	if m.dockerCursor != 1 {
+		t.Fatal("Down should select the next Docker container")
+	}
+	m, _ = key(m, tea.KeyUp, "", 0)
+	if m.dockerCursor != 0 {
+		t.Fatal("Up should select the previous Docker container")
+	}
+}
+
 func TestResizePreservesState(t *testing.T) {
 	m := New()
 	m.cursor = 3
@@ -169,7 +185,7 @@ func TestPreviewStatus(t *testing.T) {
 	m.width = 120
 	m.height = 40
 	frame := ansi.Strip(m.render())
-	for _, want := range []string{"LIVE / Day 3", "PLANNED / Day 5", "Day 6", "DOCKER READ-ONLY DISCOVERY"} {
+	for _, want := range []string{"DOCKER", "PIPELINES", "KUBERNETES", "CONTAINER MONITORING"} {
 		if !strings.Contains(frame, want) {
 			t.Fatalf("missing dashboard status: %s", want)
 		}
