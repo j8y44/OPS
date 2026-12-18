@@ -1,12 +1,14 @@
 # OpsPilot
 
-OpsPilot is a local-first DevOps control center that brings infrastructure visibility and operational workflows into a single terminal interface.
+OpsPilot is a local-first DevOps control center that brings infrastructure visibility and project discovery into a single terminal interface.
 
 The application is built with Go and provides an interactive terminal dashboard powered by Bubble Tea. Docker integration uses the Docker CLI and the active Docker context.
 
 ## Features
 
 - Interactive terminal dashboard with responsive layouts and keyboard navigation.
+- Workspace discovery for Go, Rust, JavaScript/TypeScript, Python, Java, Ruby and PHP projects.
+- Rust project metadata detection from `Cargo.toml`, including package name and version.
 - Docker daemon connectivity and server-version detection.
 - Discovery of running and stopped containers.
 - Read-only container inspection.
@@ -22,7 +24,7 @@ The application is built with Go and provides an interactive terminal dashboard 
 - Docker CLI available on your system PATH.
 - A terminal that supports ANSI styling and interactive keyboard input.
 
-Docker features require an accessible Docker daemon and a valid active Docker context.
+Docker features require an accessible Docker daemon and a valid active Docker context. Workspace scanning uses the local filesystem and does not require Docker.
 
 ## Installation
 
@@ -45,7 +47,7 @@ Build a standalone executable:
 
 ```powershell
 go build -o opspilot.exe ./cmd/opspilot
-.\opspilot.exe
+.\\opspilot.exe
 ```
 
 **Linux / macOS**
@@ -63,6 +65,18 @@ Launch the dashboard:
 go run ./cmd/opspilot
 ```
 
+Scan the current workspace for supported project manifests:
+
+```bash
+go run ./cmd/opspilot scan
+```
+
+Scan a specific directory:
+
+```bash
+go run ./cmd/opspilot scan ./services
+```
+
 Display project information:
 
 ```bash
@@ -74,6 +88,22 @@ Display the application version:
 ```bash
 go run ./cmd/opspilot --version
 ```
+
+### Workspace discovery
+
+OpsPilot recognises projects through their standard manifest files:
+
+| Language | Manifest |
+|---|---|
+| Rust | `Cargo.toml` |
+| Go | `go.mod` |
+| JavaScript / TypeScript | `package.json` |
+| Python | `pyproject.toml`, `requirements.txt` |
+| Java | `pom.xml`, `build.gradle`, `build.gradle.kts` |
+| Ruby | `Gemfile` |
+| PHP | `composer.json` |
+
+Generated and dependency directories such as `.git`, `target`, `node_modules`, `vendor`, `dist` and `build` are excluded from scans.
 
 ### Keyboard controls
 
@@ -98,10 +128,10 @@ OpsPilot communicates with Docker through the installed Docker CLI. It respects 
 
 The Docker integration currently performs read-only operations:
 
-- docker version
-- docker ps --all
-- docker inspect
-- docker logs
+- `docker version`
+- `docker ps --all`
+- `docker inspect`
+- `docker logs`
 
 OpsPilot does not start, stop, restart, remove, create, or modify containers. Access to Docker is governed by the permissions configured on the host.
 
@@ -137,6 +167,7 @@ go build ./cmd/opspilot
 cmd/opspilot/       Application entry point
 internal/cli/       Command-line interface
 internal/docker/    Docker client and container operations
+internal/project/  Workspace and language discovery
 internal/tui/       Terminal dashboard and interaction
 docs/               Project documentation
 .github/workflows/  Continuous integration
