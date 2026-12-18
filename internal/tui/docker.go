@@ -6,3 +6,9 @@ type dockerResultMsg struct {
 	snapshot docker.Snapshot
 	err      error
 }
+
+type dockerActionResultMsg struct {
+	action string
+	output string
+	err    error
+}
