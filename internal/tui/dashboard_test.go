@@ -185,7 +185,7 @@ func TestPreviewStatus(t *testing.T) {
 	m.width = 120
 	m.height = 40
 	frame := ansi.Strip(m.render())
-	for _, want := range []string{"Container discovery and logs", "GitHub Actions", "Cluster operations", "CONTAINER MONITORING"} {
+	for _, want := range []string{"DOCKER", "PIPELINES", "KUBERNETES", "CONTAINER MONITORING"} {
 		if !strings.Contains(frame, want) {
 			t.Fatalf("missing dashboard status: %s", want)
 		}
